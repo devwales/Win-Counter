@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Daily Win Counter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .nav-links {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .nav-links a {
+            color: #495057;
+            text-decoration: none;
+            margin-right: 20px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #4facfe;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #4facfe;
+            padding-bottom: 10px;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .settings-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+
+        .settings-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .settings-card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .color-setting {
+            margin-bottom: 20px;
+        }
+
+        .color-setting label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .color-input-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .color-input {
+            width: 60px;
+            height: 40px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .color-input:hover {
+            border-color: #4facfe;
+        }
+
+        .color-text {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        .color-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .preview-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            margin-top: 20px;
+        }
+
+        .preview-section h4 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .preview-scores {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .preview-score {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+            min-width: 100px;
+        }
+
+        .preview-score-label {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .preview-score-value {
+            font-size: 2em;
+            font-weight: 900;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .color-input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚙️ Settings</h1>
+            <p>Customize your Daily Win Counter display colors</p>
+        </div>
+
+        <div class="nav-links">
+            <a href="/">← Back to Dashboard</a>
+        </div>
+
+        <div class="content">
+            <div id="alerts"></div>
+
+            <div class="section">
+                <h2>Display Color Settings</h2>
+                
+                <div class="settings-grid">
+                    <!-- Daily Score Colors -->
+                    <div class="settings-card">
+                        <h3>📊 Daily Score Colors</h3>
+                        
+                        <div class="color-setting">
+                            <label>Positive Score Color (0 and above)</label>
+                            <div class="color-input-group">
+                                <input type="color" id="dailyPositiveColor" class="color-input" value="#00ff88">
+                                <input type="text" id="dailyPositiveText" class="color-text" value="#00ff88">
+                                <div class="color-preview" id="dailyPositivePreview">+5</div>
+                            </div>
+                        </div>
+                        
+                        <div class="color-setting">
+                            <label>Negative Score Color (below 0)</label>
+                            <div class="color-input-group">
+                                <input type="color" id="dailyNegativeColor" class="color-input" value="#ff4757">
+                                <input type="text" id="dailyNegativeText" class="color-text" value="#ff4757">
+                                <div class="color-preview" id="dailyNegativePreview">-3</div>
+                            </div>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="saveColors('daily')">Save Daily Colors</button>
+                            <button class="btn btn-secondary" onclick="resetColors('daily')">Reset to Default</button>
+                        </div>
+                    </div>
+
+                    <!-- Weekly Score Colors -->
+                    <div class="settings-card">
+                        <h3>📈 Weekly Score Colors</h3>
+                        
+                        <div class="color-setting">
+                            <label>Positive Score Color (0 and above)</label>
+                            <div class="color-input-group">
+                                <input type="color" id="weeklyPositiveColor" class="color-input" value="#00ff88">
+                                <input type="text" id="weeklyPositiveText" class="color-text" value="#00ff88">
+                                <div class="color-preview" id="weeklyPositivePreview">+15</div>
+                            </div>
+                        </div>
+                        
+                        <div class="color-setting">
+                            <label>Negative Score Color (below 0)</label>
+                            <div class="color-input-group">
+                                <input type="color" id="weeklyNegativeColor" class="color-input" value="#ff4757">
+                                <input type="text" id="weeklyNegativeText" class="color-text" value="#ff4757">
+                                <div class="color-preview" id="weeklyNegativePreview">-8</div>
+                            </div>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="saveColors('weekly')">Save Weekly Colors</button>
+                            <button class="btn btn-secondary" onclick="resetColors('weekly')">Reset to Default</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Preview -->
+                <div class="preview-section">
+                    <h4>Live Preview</h4>
+                    <div class="preview-scores">
+                        <div class="preview-score">
+                            <div class="preview-score-label">Daily Positive</div>
+                            <div class="preview-score-value" id="previewDailyPos">+5</div>
+                        </div>
+                        <div class="preview-score">
+                            <div class="preview-score-label">Daily Negative</div>
+                            <div class="preview-score-value" id="previewDailyNeg">-3</div>
+                        </div>
+                        <div class="preview-score">
+                            <div class="preview-score-label">Weekly Positive</div>
+                            <div class="preview-score-value" id="previewWeeklyPos">+15</div>
+                        </div>
+                        <div class="preview-score">
+                            <div class="preview-score-label">Weekly Negative</div>
+                            <div class="preview-score-value" id="previewWeeklyNeg">-8</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="section">
+                <h2>How to Use</h2>
+                <div class="settings-card">
+                    <h3>📝 Instructions</h3>
+                    <ul style="line-height: 1.8; color: #495057;">
+                        <li><strong>Color Picker:</strong> Click the colored square to open a color picker</li>
+                        <li><strong>Hex Input:</strong> Type hex color codes directly (e.g., #ff0000 for red)</li>
+                        <li><strong>Live Preview:</strong> See your changes in real-time before saving</li>
+                        <li><strong>Apply Changes:</strong> Colors will update on all display pages immediately after saving</li>
+                        <li><strong>Reset:</strong> Use "Reset to Default" to restore original green/red colors</li>
+                    </ul>
+                    
+                    <div style="margin-top: 20px; padding: 15px; background: #e3f2fd; border-radius: 8px;">
+                        <strong>💡 Tip:</strong> Test your colors on the OBS display pages to ensure they look good with your stream overlay!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default colors
+        const defaultColors = {
+            daily: {
+                positive: '#00ff88',
+                negative: '#ff4757'
+            },
+            weekly: {
+                positive: '#00ff88',
+                negative: '#ff4757'
+            }
+        };
+
+        // Load settings on page load
+        document.addEventListener('DOMContentLoaded', loadSettings);
+
+        // Set up color input event listeners
+        function setupColorInputs() {
+            const colorInputs = [
+                { type: 'daily', polarity: 'positive' },
+                { type: 'daily', polarity: 'negative' },
+                { type: 'weekly', polarity: 'positive' },
+                { type: 'weekly', polarity: 'negative' }
+            ];
+
+            colorInputs.forEach(({ type, polarity }) => {
+                const colorInput = document.getElementById(`${type}${polarity.charAt(0).toUpperCase() + polarity.slice(1)}Color`);
+                const textInput = document.getElementById(`${type}${polarity.charAt(0).toUpperCase() + polarity.slice(1)}Text`);
+                const preview = document.getElementById(`${type}${polarity.charAt(0).toUpperCase() + polarity.slice(1)}Preview`);
+
+                // Color picker change
+                colorInput.addEventListener('input', (e) => {
+                    const color = e.target.value;
+                    textInput.value = color;
+                    updatePreview(type, polarity, color);
+                });
+
+                // Text input change
+                textInput.addEventListener('input', (e) => {
+                    const color = e.target.value;
+                    if (isValidHexColor(color)) {
+                        colorInput.value = color;
+                        updatePreview(type, polarity, color);
+                    }
+                });
+            });
+        }
+
+        // Load current settings
+        async function loadSettings() {
+            try {
+                const response = await fetch('/api/settings');
+                const settings = await response.json();
+                
+                // Apply loaded settings or defaults
+                const colors = settings.colors || defaultColors;
+                
+                // Set daily colors
+                setColorInputs('daily', 'positive', colors.daily?.positive || defaultColors.daily.positive);
+                setColorInputs('daily', 'negative', colors.daily?.negative || defaultColors.daily.negative);
+                
+                // Set weekly colors
+                setColorInputs('weekly', 'positive', colors.weekly?.positive || defaultColors.weekly.positive);
+                setColorInputs('weekly', 'negative', colors.weekly?.negative || defaultColors.weekly.negative);
+                
+                setupColorInputs();
+                updateAllPreviews();
+                
+            } catch (error) {
+                console.error('Failed to load settings:', error);
+                // Use defaults if loading fails
+                setDefaultColors();
+                setupColorInputs();
+                updateAllPreviews();
+            }
+        }
+
+        // Set color inputs
+        function setColorInputs(type, polarity, color) {
+            const colorInput = document.getElementById(`${type}${polarity.charAt(0).toUpperCase() + polarity.slice(1)}Color`);
+            const textInput = document.getElementById(`${type}${polarity.charAt(0).toUpperCase() + polarity.slice(1)}Text`);
+            
+            colorInput.value = color;
+            textInput.value = color;
+        }
+
+        // Set default colors
+        function setDefaultColors() {
+            Object.keys(defaultColors).forEach(type => {
+                Object.keys(defaultColors[type]).forEach(polarity => {
+                    setColorInputs(type, polarity, defaultColors[type][polarity]);
+                });
+            });
+        }
+
+        // Update preview
+        function updatePreview(type, polarity, color) {
+            const preview = document.getElementById(`${type}${polarity.charAt(0).toUpperCase() + polarity.slice(1)}Preview`);
+            const livePreview = document.getElementById(`preview${type.charAt(0).toUpperCase() + type.slice(1)}${polarity.charAt(0).toUpperCase() + polarity.slice(1) === 'Positive' ? 'Pos' : 'Neg'}`);
+            
+            preview.style.backgroundColor = color;
+            if (livePreview) {
+                livePreview.style.color = color;
+            }
+        }
+
+        // Update all previews
+        function updateAllPreviews() {
+            ['daily', 'weekly'].forEach(type => {
+                ['positive', 'negative'].forEach(polarity => {
+                    const colorInput = document.getElementById(`${type}${polarity.charAt(0).toUpperCase() + polarity.slice(1)}Color`);
+                    updatePreview(type, polarity, colorInput.value);
+                });
+            });
+        }
+
+        // Save colors
+        async function saveColors(type) {
+            try {
+                const positiveColor = document.getElementById(`${type}PositiveColor`).value;
+                const negativeColor = document.getElementById(`${type}NegativeColor`).value;
+                
+                const response = await fetch('/api/settings/colors', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        type,
+                        positive: positiveColor,
+                        negative: negativeColor
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showAlert(`${type.charAt(0).toUpperCase() + type.slice(1)} colors saved successfully!`, 'success');
+                } else {
+                    showAlert(result.error || 'Failed to save colors', 'error');
+                }
+            } catch (error) {
+                showAlert('Network error: ' + error.message, 'error');
+            }
+        }
+
+        // Reset colors
+        async function resetColors(type) {
+            if (!confirm(`Reset ${type} colors to default green/red?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/settings/colors/${type}/reset`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Update UI with default colors
+                    setColorInputs(type, 'positive', defaultColors[type].positive);
+                    setColorInputs(type, 'negative', defaultColors[type].negative);
+                    updateAllPreviews();
+                    
+                    showAlert(`${type.charAt(0).toUpperCase() + type.slice(1)} colors reset to default!`, 'success');
+                } else {
+                    showAlert(result.error || 'Failed to reset colors', 'error');
+                }
+            } catch (error) {
+                showAlert('Network error: ' + error.message, 'error');
+            }
+        }
+
+        // Validate hex color
+        function isValidHexColor(hex) {
+            return /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(hex);
+        }
+
+        // Show alert message
+        function showAlert(message, type) {
+            const alertsContainer = document.getElementById('alerts');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            alertsContainer.appendChild(alertDiv);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

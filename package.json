@@ -1,0 +1,22 @@
+{
+  "name": "daily-win-counter",
+  "version": "1.0.0",
+  "description": "Live streaming game win tracker with web panel and OBS integration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "body-parser": "^1.20.2",
+    "node-cron": "^3.0.3",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": ["streaming", "game", "tracker", "obs", "webhook"],
+  "author": "Robert",
+  "license": "MIT"
+}

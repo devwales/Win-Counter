@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Score Display - OBS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .score-container {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.95) 0%, rgba(0, 242, 254, 0.95) 100%);
+            border-radius: 20px;
+            padding: 30px 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            min-width: 300px;
+            transition: all 0.3s ease;
+        }
+
+        .score-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .game-name {
+            color: white;
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .score-label {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .score-value {
+            color: white;
+            font-size: 4em;
+            font-weight: 900;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.4);
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .score-value.positive {
+            color: #00ff88;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5), 3px 3px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .score-value.negative {
+            color: #ff4757;
+            text-shadow: 0 0 20px rgba(255, 71, 87, 0.5), 3px 3px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .score-value.zero {
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5), 3px 3px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .last-updated {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9em;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        .no-game {
+            background: linear-gradient(135deg, rgba(108, 117, 125, 0.95) 0%, rgba(73, 80, 87, 0.95) 100%);
+        }
+
+        .loading {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2em;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        @keyframes scoreUpdate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .score-updated {
+            animation: scoreUpdate 0.5s ease;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .score-container {
+                padding: 20px 25px;
+                min-width: 250px;
+            }
+            
+            .game-name {
+                font-size: 1.4em;
+            }
+            
+            .score-value {
+                font-size: 3em;
+            }
+            
+            .score-label {
+                font-size: 1em;
+            }
+        }
+
+        /* Custom styles for different themes */
+        .theme-dark {
+            background: linear-gradient(135deg, rgba(33, 37, 41, 0.95) 0%, rgba(52, 58, 64, 0.95) 100%);
+        }
+
+        .theme-gaming {
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.95) 0%, rgba(30, 144, 255, 0.95) 100%);
+        }
+
+        .theme-minimal {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333 !important;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .theme-minimal .game-name,
+        .theme-minimal .score-label,
+        .theme-minimal .score-value,
+        .theme-minimal .last-updated {
+            color: #333 !important;
+            text-shadow: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="score-container" id="scoreContainer">
+        <div class="loading" id="loading">Loading...</div>
+        <div id="scoreDisplay" style="display: none;">
+            <div class="game-name" id="gameName">No Active Game</div>
+            <div class="score-label">Daily Score</div>
+            <div class="score-value" id="scoreValue">0</div>
+            <div class="last-updated" id="lastUpdated">Last updated: Never</div>
+        </div>
+    </div>
+
+    <script>
+        let currentScore = null;
+        let lastUpdateTime = null;
+
+        // Function to fetch and update score
+        async function updateScore() {
+            try {
+                const response = await fetch('/api/active-game');
+                const data = await response.json();
+                
+                // Fetch custom colors from settings
+                const settingsResponse = await fetch('/api/settings');
+                const settings = await settingsResponse.json();
+                
+                const scoreContainer = document.getElementById('scoreContainer');
+                const loading = document.getElementById('loading');
+                const scoreDisplay = document.getElementById('scoreDisplay');
+                const gameName = document.getElementById('gameName');
+                const scoreValue = document.getElementById('scoreValue');
+                const lastUpdated = document.getElementById('lastUpdated');
+                
+                // Hide loading, show score display
+                loading.style.display = 'none';
+                scoreDisplay.style.display = 'block';
+                
+                // Update game name
+                gameName.textContent = data.name || 'No Active Game';
+                
+                // Check if score changed for animation
+                const scoreChanged = currentScore !== null && currentScore !== data.dailyScore;
+                currentScore = data.dailyScore;
+                
+                // Update score value with proper formatting and styling
+                const formattedScore = data.dailyScore >= 0 ? `+${data.dailyScore}` : data.dailyScore.toString();
+                scoreValue.textContent = formattedScore;
+                
+                // Apply score-based styling with custom colors
+                scoreValue.className = 'score-value';
+                if (data.dailyScore >= 0) {
+                    scoreValue.classList.add('positive');
+                    // Apply custom positive color
+                    if (settings.colors && settings.colors.daily && settings.colors.daily.positive) {
+                        scoreValue.style.color = settings.colors.daily.positive;
+                    }
+                } else {
+                    scoreValue.classList.add('negative');
+                    // Apply custom negative color
+                    if (settings.colors && settings.colors.daily && settings.colors.daily.negative) {
+                        scoreValue.style.color = settings.colors.daily.negative;
+                    }
+                }
+                
+                // Add animation if score changed
+                if (scoreChanged) {
+                    scoreValue.classList.add('score-updated');
+                    setTimeout(() => {
+                        scoreValue.classList.remove('score-updated');
+                    }, 500);
+                }
+                
+                // Update container styling based on game status
+                if (data.name === 'No Active Game') {
+                    scoreContainer.classList.add('no-game');
+                } else {
+                    scoreContainer.classList.remove('no-game');
+                }
+                
+                // Update last updated time
+                lastUpdateTime = new Date();
+                lastUpdated.textContent = `Last updated: ${lastUpdateTime.toLocaleTimeString()}`;
+                
+            } catch (error) {
+                console.error('Failed to fetch score:', error);
+                
+                // Show error state
+                const loading = document.getElementById('loading');
+                const scoreDisplay = document.getElementById('scoreDisplay');
+                
+                loading.style.display = 'block';
+                loading.textContent = 'Connection Error';
+                scoreDisplay.style.display = 'none';
+            }
+        }
+
+        // Function to apply theme from URL parameters
+        function applyTheme() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const theme = urlParams.get('theme');
+            const scoreContainer = document.getElementById('scoreContainer');
+            
+            if (theme) {
+                scoreContainer.classList.add(`theme-${theme}`);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme();
+            updateScore();
+            
+            // Update every 2 seconds for real-time display
+            setInterval(updateScore, 2000);
+        });
+
+        // Handle visibility change to pause/resume updates when tab is not visible
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                updateScore(); // Immediate update when tab becomes visible
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "7b3a30ee-00f7-4779-a4ad-dc8c54d95cc4",
+    "name": "Minecraft: Sheep",
+    "slug": "mcsheep",
+    "dailyScore": 0,
+    "weeklyScore": 0,
+    "createdAt": "2025-08-29T00:57:54.293Z"
+  },
+  {
+    "id": "975c5740-b01a-4b74-b916-c3e683ba8403",
+    "name": "Minecraft: Farm",
+    "slug": "mcfarm",
+    "dailyScore": 0,
+    "weeklyScore": -102,
+    "createdAt": "2025-08-29T00:58:04.162Z"
+  },
+  {
+    "id": "bb531db6-de19-4fa0-96dd-410276eafb1b",
+    "name": "Minecraft: Painting",
+    "slug": "mcpaint",
+    "dailyScore": 0,
+    "weeklyScore": 0,
+    "createdAt": "2025-08-29T00:58:12.368Z"
+  },
+  {
+    "id": "9feb1411-99de-4e13-a135-1ff231868aa8",
+    "name": "Minecraft: Sand",
+    "slug": "mcsand",
+    "dailyScore": 0,
+    "weeklyScore": 0,
+    "createdAt": "2025-08-29T00:58:18.520Z"
+  },
+  {
+    "id": "083b7fa5-881e-4b24-994c-c999a10802ee",
+    "name": "Minecraft: Parkour",
+    "slug": "mcparkour",
+    "dailyScore": 0,
+    "weeklyScore": 0,
+    "createdAt": "2025-08-29T00:58:23.912Z"
+  },
+  {
+    "id": "56786267-e19e-4b2f-a4e6-f75cffdd256d",
+    "name": "Minecraft: Rainbow Painting",
+    "slug": "mcrainbow",
+    "dailyScore": 0,
+    "weeklyScore": 0,
+    "createdAt": "2025-08-29T00:58:30.928Z"
+  },
+  {
+    "id": "9e71459f-0e05-44ed-94d6-772b44d5fd3c",
+    "name": "Minecraft: TNT Box",
+    "slug": "mctntbox",
+    "dailyScore": 0,
+    "weeklyScore": 0,
+    "createdAt": "2025-08-29T00:58:36.485Z"
+  }
+]

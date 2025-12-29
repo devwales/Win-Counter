@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Score - Blank</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .score-number {
+            color: white;
+            font-size: 8em;
+            font-weight: 900;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+            text-align: center;
+            transition: all 0.3s ease;
+            line-height: 1;
+        }
+
+        .score-number.positive {
+            color: #00ff88;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.7), 3px 3px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        .score-number.negative {
+            color: #ff4757;
+            text-shadow: 0 0 30px rgba(255, 71, 87, 0.7), 3px 3px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        .score-number.zero {
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.7), 3px 3px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        .loading {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 2em;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        @keyframes scoreUpdate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .score-updated {
+            animation: scoreUpdate 0.5s ease;
+        }
+
+        /* Weekly-specific glow effect */
+        @keyframes weeklyGlow {
+            0% { text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8); }
+            50% { text-shadow: 0 0 40px rgba(102, 126, 234, 0.8), 3px 3px 6px rgba(0, 0, 0, 0.8); }
+            100% { text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8); }
+        }
+
+        .weekly-glow {
+            animation: weeklyGlow 4s ease-in-out infinite;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .score-number {
+                font-size: 6em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .score-number {
+                font-size: 4em;
+            }
+        }
+
+        /* Theme support */
+        .theme-white .score-number {
+            color: #333 !important;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8) !important;
+        }
+
+        .theme-white .score-number.positive {
+            color: #28a745 !important;
+        }
+
+        .theme-white .score-number.negative {
+            color: #dc3545 !important;
+        }
+
+        .theme-white .score-number.zero {
+            color: #ffc107 !important;
+        }
+
+        .theme-outline .score-number {
+            -webkit-text-stroke: 3px #000;
+            text-stroke: 3px #000;
+        }
+
+        /* Achievement colors for high weekly scores */
+        .achievement-bronze .score-number.positive {
+            color: #cd7f32;
+            text-shadow: 0 0 30px rgba(205, 127, 50, 0.7), 3px 3px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        .achievement-silver .score-number.positive {
+            color: #c0c0c0;
+            text-shadow: 0 0 30px rgba(192, 192, 192, 0.7), 3px 3px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        .achievement-gold .score-number.positive {
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.9), 3px 3px 6px rgba(0, 0, 0, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">...</div>
+    <div class="score-number weekly-glow" id="scoreNumber" style="display: none;">0</div>
+
+    <script>
+        let currentScore = null;
+
+        // Function to fetch and update score
+        async function updateScore() {
+            try {
+                const response = await fetch('/api/active-game');
+                const data = await response.json();
+                
+                const loading = document.getElementById('loading');
+                const scoreNumber = document.getElementById('scoreNumber');
+                
+                // Hide loading, show score
+                loading.style.display = 'none';
+                scoreNumber.style.display = 'block';
+                
+                // Check if score changed for animation
+                const scoreChanged = currentScore !== null && currentScore !== data.weeklyScore;
+                currentScore = data.weeklyScore;
+                
+                // Update score value with proper formatting
+                const formattedScore = data.weeklyScore > 0 ? `+${data.weeklyScore}` : data.weeklyScore.toString();
+                scoreNumber.textContent = formattedScore;
+                
+                // Apply score-based styling
+                scoreNumber.className = 'score-number weekly-glow';
+                if (data.weeklyScore > 0) {
+                    scoreNumber.classList.add('positive');
+                    
+                    // Apply custom positive color
+                    if (data.colors && data.colors.weekly && data.colors.weekly.positive) {
+                        scoreNumber.style.color = data.colors.weekly.positive;
+                    }
+                } else if (data.weeklyScore < 0) {
+                    scoreNumber.classList.add('negative');
+                    
+                    // Apply custom negative color
+                    if (data.colors && data.colors.weekly && data.colors.weekly.negative) {
+                        scoreNumber.style.color = data.colors.weekly.negative;
+                    }
+                } else {
+                    scoreNumber.classList.add('zero');
+                    
+                    // Apply custom zero color
+                    if (data.colors && data.colors.weekly && data.colors.weekly.zero) {
+                        scoreNumber.style.color = data.colors.weekly.zero;
+                    }
+                }
+                
+                // Apply achievement styling based on weekly score
+                applyAchievementStyling(data.weeklyScore);
+                
+                // Add animation if score changed
+                if (scoreChanged) {
+                    scoreNumber.classList.add('score-updated');
+                    setTimeout(() => {
+                        scoreNumber.classList.remove('score-updated');
+                    }, 500);
+                }
+                
+            } catch (error) {
+                console.error('Failed to fetch score:', error);
+                
+                const loading = document.getElementById('loading');
+                const scoreNumber = document.getElementById('scoreNumber');
+                
+                loading.style.display = 'block';
+                loading.textContent = 'Error';
+                scoreNumber.style.display = 'none';
+            }
+        }
+
+        // Function to apply achievement styling based on score
+        function applyAchievementStyling(score) {
+            const body = document.body;
+            
+            // Remove existing achievement classes
+            body.classList.remove('achievement-bronze', 'achievement-silver', 'achievement-gold');
+            
+            // Apply achievement styling based on score thresholds
+            if (score >= 100) {
+                body.classList.add('achievement-gold');
+            } else if (score >= 50) {
+                body.classList.add('achievement-silver');
+            } else if (score >= 25) {
+                body.classList.add('achievement-bronze');
+            }
+        }
+
+        // Function to apply theme from URL parameters
+        function applyTheme() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const theme = urlParams.get('theme');
+            
+            if (theme) {
+                document.body.classList.add(`theme-${theme}`);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme();
+            updateScore();
+            
+            // Update every 2 seconds for real-time display
+            setInterval(updateScore, 2000);
+        });
+
+        // Handle visibility change
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                updateScore();
+            }
+        });
+    </script>
+</body>
+</html>
